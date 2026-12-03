@@ -149,9 +149,10 @@ root.mainloop()
         ssh.exec_command("chmod +x /tmp/kali_gui.py")
         sftp.close()
 
-        print("[*] Bypassing X11 authorization via systemd-run...")
+        print("[*] Bypassing X11 authorization via systemd-run (with DISPLAY fix)...")
         
-        cmd = f"echo '{PASSWORD}' | sudo -S systemd-run --uid={USERNAME} --scope python3 /tmp/kali_gui.py"
+        # THE FIX: Pass DISPLAY=:0 explicitly to systemd-run so Tkinter knows where to draw
+        cmd = f"echo '{PASSWORD}' | sudo -S systemd-run --uid={USERNAME} --scope --setenv=DISPLAY=:0 python3 /tmp/kali_gui.py"
         stdin, stdout, stderr = ssh.exec_command(cmd)
         
         time.sleep(2) 
