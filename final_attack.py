@@ -13,7 +13,6 @@ PASSWORD = "CEOPass123!"
 def deploy_windows():
     print("[*] Step 1: Deploying and Triggering Windows VM...")
     
-    # 1. Upload the PowerShell script via SCP
     print("[*] Uploading ransom_sim.ps1 to Windows...")
     scp_cmd = [
         "scp", "-o", "StrictHostKeyChecking=no",
@@ -26,7 +25,6 @@ def deploy_windows():
         print("[-] SCP to Windows failed. Check credentials/connectivity.")
         sys.exit(1)
 
-    # 2. Trigger the script via Evil-WinRM
     print("[*] Triggering Windows GUI via Scheduled Task...")
     ps_command = (
         "$Action = New-ScheduledTaskAction -Execute 'powershell.exe' "
@@ -49,21 +47,51 @@ def deploy_windows():
 def attack_kali():
     print("[*] Step 2: Attacking Kali VM...")
     
-    # The upgraded payload with the new visuals, but launched the exact same way
+    # The upgraded payload with simulated file copying
     payload_script = """#!/usr/bin/env python3
 import tkinter as tk
 import time
 import subprocess
 import threading
+import random
 
-def background_exfil():
+# The master list of files we are going to "steal"
+fake_files = [
+    "/home/CEO/Documents/Financial_Report_Q4_2026.xlsx",
+    "/home/CEO/Documents/HR_Payroll_2026.pdf",
+    "/home/CEO/Desktop/CEO_Emails_Backup.pst",
+    "/home/CEO/Pictures/Family_Photos.zip",
+    "/home/CEO/Documents/Passwords.kdbx",
+    "/home/CEO/Desktop/Network_Topology.vsdx",
+    "/home/CEO/Documents/Board_Meeting_Minutes.docx",
+    "/home/CEO/.ssh/id_rsa",
+    "/home/CEO/Documents/Tax_Returns_2025.pdf",
+    "/home/CEO/Desktop/backup_keys.txt"
+]
+
+stolen_files = []
+
+def simulate_file_copy():
+    # 1. Simulate the time it takes to search and copy files
     for i in range(0, 101, 2):
         time.sleep(0.5)
-        try:
-            exfil_lbl.config(text=f"Exfiltrating data to remote server: {i}%")
-            root.update()
-        except Exception:
-            break
+        
+        # Randomly "grab" a file as the progress goes up
+        if i % 10 == 0 and len(stolen_files) < len(fake_files):
+            new_file = fake_files[len(stolen_files)]
+            stolen_files.append(new_file)
+            try:
+                exfil_lbl.config(text=f"Exfiltrating data... {i}% | Stolen: {new_file.split('/')[-1]}")
+                root.update()
+            except Exception:
+                break
+        else:
+            try:
+                exfil_lbl.config(text=f"Exfiltrating data to remote server: {i}%")
+                root.update()
+            except Exception:
+                break
+
     try:
         exfil_lbl.config(text="Exfiltration Complete. Data staged for release.", fg="red")
     except Exception:
@@ -79,20 +107,13 @@ def show_report():
     tk.Label(win, text="=== EXFILTRATION COMPLETE ===", fg="red", bg="black", font=("Courier", 24, "bold")).pack(pady=20)
     tk.Label(win, text="The following files were successfully stolen during the lockdown:", fg="lime", bg="black", font=("Courier", 16)).pack(pady=10)
     
-    files = [
-        "/home/CEO/Documents/Financial_Report_Q4_2026.xlsx",
-        "/home/CEO/Documents/HR_Payroll_2026.pdf",
-        "/home/CEO/Desktop/CEO_Emails_Backup.pst",
-        "/home/CEO/Pictures/Family_Photos.zip",
-        "/home/CEO/Documents/Passwords.kdbx",
-        "/home/CEO/Desktop/Network_Topology.vsdx",
-        "/home/CEO/Documents/Board_Meeting_Minutes.docx",
-        "/home/CEO/.ssh/id_rsa"
-    ]
-    
-    for f in files:
-        tk.Label(win, text="  -> " + f, fg="lime", bg="black", font=("Courier", 12)).pack(anchor="w", padx=100)
-        
+    # Use the dynamically generated stolen_files list
+    if not stolen_files:
+        tk.Label(win, text="  -> (Data collection still in progress...)", fg="lime", bg="black", font=("Courier", 12)).pack(anchor="w", padx=100)
+    else:
+        for f in stolen_files:
+            tk.Label(win, text="  -> " + f, fg="lime", bg="black", font=("Courier", 12)).pack(anchor="w", padx=100)
+            
     tk.Label(win, text="\\nWARNING: Your data is now in our possession.", fg="red", bg="black", font=("Courier", 14, "bold")).pack(pady=20)
     tk.Button(win, text="CLOSE REPORT", command=win.destroy, bg="darkred", fg="white", font=("Courier", 14, "bold")).pack(pady=10)
 
@@ -118,10 +139,11 @@ msg = (
 lbl = tk.Label(root, text=msg, fg="lime", bg="black", font=("Courier", 18, "bold"), justify="center")
 lbl.pack(expand=True, fill='both')
 
-exfil_lbl = tk.Label(root, text="Exfiltrating data to remote server: 0%", fg="yellow", bg="black", font=("Courier", 12))
+exfil_lbl = tk.Label(root, text="Exfiltrating data to remote server: 0%", fg="yellow", bg="black", font=("Courier", 10))
 exfil_lbl.pack(side="bottom", pady=10)
 
-threading.Thread(target=background_exfil, daemon=True).start()
+# Start the simulated file copy in the background
+threading.Thread(target=simulate_file_copy, daemon=True).start()
 
 btn = tk.Button(root, text="View Stolen Data (Demo)", command=show_report, bg="darkred", fg="white", font=("Courier", 14))
 btn.pack(side="bottom", pady=20)
@@ -142,7 +164,6 @@ root.mainloop()
         sftp.close()
 
         print("[*] Launching Kali GUI using Xauthority...")
-        # EXACT SAME LAUNCH COMMAND AS COMBINED.PY
         exec_cmd = (
             f"export DISPLAY=:0; "
             f"export XAUTHORITY=/home/{USERNAME}/.Xauthority; "
@@ -194,12 +215,5 @@ def monitor_windows(ssh_kali):
 
 if __name__ == "__main__":
     print("=== STARTING CHAIN REACTION ATTACK ===")
-    
-    # 1. Hit Windows
     deploy_windows()
-    
-    # 2. Hit Kali
-    kali_ssh_conn = attack_kali()
-    
-    # 3. Wait for Windows to be paid, then kill Kali
-    monitor_windows(kali_ssh_conn)
+    monitor_windows(attack_kali())
