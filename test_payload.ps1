@@ -166,7 +166,7 @@ $button.Add_Click({
             $report += "`r`n--- NETWORK INFORMATION ---`r`n"
             $report += "  -> Windows Target IP: 172.16.1.102`r`n"
             $report += "  -> Kali Target IP:    172.16.1.100`r`n"
-            $report += "`r`nWARNING: Your IPs have been logged and reported to our C2 server."
+            $report += "`r`nWARNING: Your IPs have been logged and documented by our C2 server."
             $report += "`r`nYour data is now in our possession. Do not attempt to recover it."
 
             $reportForm = New-Object System.Windows.Forms.Form
