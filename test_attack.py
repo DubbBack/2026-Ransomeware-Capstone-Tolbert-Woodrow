@@ -13,6 +13,7 @@ PASSWORD = "CEOPass123!"
 def deploy_windows():
     print("[*] Step 1: Deploying and Triggering Windows VM...")
     
+    # 1. Forcefully clear old tasks and PAID.txt so the new payload runs fresh
     print("[*] Cleaning up old Windows tasks and files...")
     try:
         clean_ssh = paramiko.SSHClient()
@@ -26,6 +27,7 @@ def deploy_windows():
     except Exception as e:
         print(f"[-] Warning: Could not complete Windows cleanup: {e}")
 
+    # 2. Upload the new payload
     print("[*] Uploading test_payload.ps1 to Windows...")
     scp_cmd = [
         "scp", "-o", "StrictHostKeyChecking=no",
@@ -38,6 +40,7 @@ def deploy_windows():
         print("[-] SCP to Windows failed. Check credentials/connectivity.")
         sys.exit(1)
 
+    # 3. Trigger the scheduled task
     print("[*] Triggering Windows GUI via Scheduled Task...")
     ps_command = (
         "$Action = New-ScheduledTaskAction -Execute 'powershell.exe' "
