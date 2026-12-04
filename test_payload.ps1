@@ -139,6 +139,8 @@ $button.Add_Click({
             }
 
             $report = "=== EXFILTRATION COMPLETE ===`r`n`r`n"
+            $report += "SYSTEMS HAVE BEEN RESTORED.`r`n"
+            $report += "Your payment has been confirmed. All encrypted files on both targets have been successfully decrypted.`r`n`r`n"
             $report += "The following files were successfully stolen during the lockdown:`r`n`r`n"
             
             $report += "--- WINDOWS TARGET FILES ---`r`n"
