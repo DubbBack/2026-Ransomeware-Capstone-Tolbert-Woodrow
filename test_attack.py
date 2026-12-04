@@ -26,10 +26,10 @@ def deploy_windows():
     except Exception as e:
         print(f"[-] Warning: Could not complete Windows cleanup: {e}")
 
-    print("[*] Uploading payload.ps1 to Windows...")
+    print("[*] Uploading test_payload.ps1 to Windows...")
     scp_cmd = [
         "scp", "-o", "StrictHostKeyChecking=no",
-        "payload.ps1",
+        "test_payload.ps1",
         f"{USERNAME}@{TARGET_WIN}:C:/Windows/Temp/"
     ]
     try:
@@ -41,7 +41,7 @@ def deploy_windows():
     print("[*] Triggering Windows GUI via Scheduled Task...")
     ps_command = (
         "$Action = New-ScheduledTaskAction -Execute 'powershell.exe' "
-        "-Argument '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\\Windows\\Temp\\payload.ps1'; "
+        "-Argument '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\\Windows\\Temp\\test_payload.ps1'; "
         f"$Principal = New-ScheduledTaskPrincipal -UserId '{USERNAME}' -LogonType Interactive; "
         "$Settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit 0; "
         "Register-ScheduledTask -TaskName 'LabSim' -Action $Action -Principal $Principal -Settings $Settings -Force; "
