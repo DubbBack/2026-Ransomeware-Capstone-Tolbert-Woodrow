@@ -9,11 +9,21 @@ To restore your files, you must pay the ransom.
 Do not attempt to shut down or restart your computer.
 Any attempt to remove the software will result in permanent data loss.
 
-YOUR UNIQUE ID: 8F4A-99B2-C1D3
+YOUR IP ADDRESS IS: 172.16.1.102
 "@
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
+
+# --- WAZUH DETECTION: VERBOSE EVENT LOG EMISSION ---
+try {
+    $evtSrc = "RansomSim"
+    if (-not [System.Diagnostics.EventLog]::SourceExists($evtSrc)) {
+        New-EventLog -LogName Application -Source $evtSrc -ErrorAction SilentlyContinue
+    }
+    $logMsg = "SIMULATION: Ransomware payload executed. Host IP: 172.16.1.102. Target C2 Server: 172.16.1.100. File encryption and data exfiltration initiated. Status: ACTIVE."
+    Write-EventLog -LogName Application -Source $evtSrc -EventId 666 -EntryType Error -Message $logMsg
+} catch { }
 
 $form = New-Object System.Windows.Forms.Form
 $form.Text = "SYSTEM LOCKED"
@@ -24,7 +34,6 @@ $form.BackColor = [System.Drawing.Color]::Black
 $form.StartPosition = "CenterScreen"
 $form.KeyPreview = $true
 
-# --- RED WARNING BANNER ---
 $banner = New-Object System.Windows.Forms.Label
 $banner.Text = "⚠ SYSTEM COMPROMISED ⚠"
 $banner.ForeColor = [System.Drawing.Color]::Red
@@ -34,7 +43,6 @@ $banner.Height = 60
 $banner.Dock = [System.Windows.Forms.DockStyle]::Top
 $form.Controls.Add($banner)
 
-# --- MAIN THREATENING TEXT ---
 $label = New-Object System.Windows.Forms.Label
 $label.Text = $Message
 $label.ForeColor = [System.Drawing.Color]::Lime
@@ -43,7 +51,6 @@ $label.TextAlign = "MiddleCenter"
 $label.Dock = [System.Windows.Forms.DockStyle]::Fill
 $form.Controls.Add($label)
 
-# --- EXFILTRATION PROGRESS BAR (BIGGER TEXT) ---
 $exfilLabel = New-Object System.Windows.Forms.Label
 $exfilLabel.Text = "Exfiltrating data to remote server: 0%"
 $exfilLabel.ForeColor = [System.Drawing.Color]::Yellow
@@ -59,7 +66,6 @@ $exfilBar.Style = "Continuous"
 $form.Controls.Add($exfilBar)
 $form.Controls.Add($exfilLabel)
 
-# --- BACKGROUND TIMER ---
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 500 
 $script:exfilProgress = 0
@@ -76,7 +82,6 @@ $timer.Add_Tick({
 })
 $timer.Start()
 
-# --- PAY BUTTON ---
 $button = New-Object System.Windows.Forms.Button
 $button.Text = "PAY RANSOM"
 $button.Font = New-Object System.Drawing.Font("Consolas", 20, [System.Drawing.FontStyle]::Bold)
@@ -89,7 +94,6 @@ $button.Dock = [System.Drawing.DockStyle]::Bottom
 $form.Controls.Add($button)
 $button.BringToFront()
 
-# --- PAYMENT LOGIC & COMBINED REPORT ---
 $button.Add_Click({
     $prompt = New-Object System.Windows.Forms.Form
     $prompt.Text = "Payment Required"
@@ -134,8 +138,9 @@ $button.Add_Click({
                 Start-Sleep -Milliseconds 50
             }
 
-            # GENERATE THE COMBINED REPORT
             $report = "=== EXFILTRATION COMPLETE ===`r`n`r`n"
+            $report += "SYSTEMS HAVE BEEN RESTORED.`r`n"
+            $report += "Your payment has been confirmed. All encrypted files on both targets have been successfully decrypted.`r`n`r`n"
             $report += "The following files were successfully stolen during the lockdown:`r`n`r`n"
             
             $report += "--- WINDOWS TARGET FILES ---`r`n"
@@ -160,7 +165,11 @@ $button.Add_Click({
             )
             foreach ($f in $kaliFiles) { $report += "  -> $f`r`n" }
 
-            $report += "`r`nWARNING: Your data is now in our possession. Do not attempt to recover it."
+            $report += "`r`n--- NETWORK INFORMATION ---`r`n"
+            $report += "  -> Windows Target IP: 172.16.1.102`r`n"
+            $report += "  -> Kali Target IP:    172.16.1.100`r`n"
+            $report += "`r`nWARNING: Your IPs have been logged and documented by our C2 server."
+            $report += "`r`nYour data is now in our possession. Do not attempt to recover it."
 
             $reportForm = New-Object System.Windows.Forms.Form
             $reportForm.Text = "ACCESSED FILES REPORT"
