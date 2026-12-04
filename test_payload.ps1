@@ -21,7 +21,6 @@ try {
     if (-not [System.Diagnostics.EventLog]::SourceExists($evtSrc)) {
         New-EventLog -LogName Application -Source $evtSrc -ErrorAction SilentlyContinue
     }
-    # Write a highly suspicious, verbose event to the Application log
     $logMsg = "SIMULATION: Ransomware payload executed. Host IP: 172.16.1.102. Target C2 Server: 172.16.1.100. File encryption and data exfiltration initiated. Status: ACTIVE."
     Write-EventLog -LogName Application -Source $evtSrc -EventId 666 -EntryType Error -Message $logMsg
 } catch { }
